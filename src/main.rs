@@ -8,7 +8,7 @@ use serenity::model::channel::{Message, ReactionType};
 use serenity::model::gateway::Ready;
 
 mod text;
-use text::{COMMAND_UNDER_REPAIR, HELP_MESSAGE};
+use text::HELP_MESSAGE;
 
 mod utilities;
 use utilities::{Context, Data, Error};

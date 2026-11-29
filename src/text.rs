@@ -18,10 +18,10 @@ Text:
                 !roll [max] [min]
 ";
 
+#[allow(dead_code)]
 pub const COMMAND_UNDER_REPAIR: &str = "This command is currently being fixed. Hold tight!";
 
-
-/// Banter Command 
+/// Banter Command
 ///
 /// Responds with a bit of banter
 const BANTER_REPLY_1: &str = "
@@ -51,8 +51,6 @@ pub fn banter() -> String {
         _ => return "SPAGETTI".to_string(),
     }
 }
-
-
 
 /// Roll Command
 ///

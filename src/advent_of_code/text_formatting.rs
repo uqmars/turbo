@@ -43,6 +43,7 @@ pub fn render_lb(
     }
 
     let mut lb_str = String::from("\x1b[1m");
+
     // Add title lines
     let mut days: [String; 2] = [String::new(), String::new()];
     for day in 1..(lb.num_days + 1) {

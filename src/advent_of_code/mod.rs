@@ -1,3 +1,4 @@
+use chrono::{Datelike, prelude::Utc};
 use serde::Deserialize;
 use serenity::model::id::UserId;
 use std::collections::HashMap;
@@ -9,12 +10,14 @@ mod api;
 pub mod db;
 mod text_formatting;
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Deserialize)]
 struct Star {
     star_index: u16,
     get_star_ts: u64,
 }
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Deserialize)]
 struct Member {
     name: String,
@@ -25,6 +28,7 @@ struct Member {
     completion_day_level: HashMap<u8, HashMap<u8, Star>>,
 }
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Deserialize)]
 struct Leaderboard {
     owner_id: u64,
@@ -60,26 +64,43 @@ pub async fn register(
     let id_str = id.unwrap_or(0).to_string();
     let aoc_name = match username {
         Some(x) => x,
-        None => api::retrieve_lb(None)
-            .await
-            .members
-            .get(&id_str)
-            .unwrap()
-            .name
-            .clone(),
+        None => match api::retrieve_lb(None).await {
+            Some(x) => x.members.get(&id_str).unwrap().name.clone(),
+            None => {
+                println!("No name could be found for AoC member with ID {}", &id_str);
+                ctx.say(format!(
+                    "No name could be found in the AoC leaderboard with ID {}",
+                    &id_str
+                ))
+                .await?;
+                return Ok(());
+            }
+        },
     };
     let aoc_id = match id {
         Some(x) => x,
-        None => {
-            api::retrieve_lb(None)
-                .await
-                .members
-                .iter()
-                .find(|(_, v)| v.name.as_str() == &aoc_name)
-                .unwrap()
-                .1
-                .id
-        }
+        None => match api::retrieve_lb(None).await {
+            Some(x) => {
+                x.members
+                    .iter()
+                    .find(|(_, v)| v.name.as_str() == &aoc_name)
+                    .unwrap()
+                    .1
+                    .id
+            }
+            None => {
+                println!(
+                    "No ID could be found for AoC member with name {}",
+                    &aoc_name
+                );
+                ctx.say(format!(
+                    "No ID could be found in the AoC leaderboard with name {}",
+                    &aoc_name
+                ))
+                .await?;
+                return Ok(());
+            }
+        },
     };
     let _ = db::insert_registration_db(ctx.author().id.get(), &aoc_name, aoc_id);
     ctx.say(format!(
@@ -124,10 +145,17 @@ pub async fn reg_check(ctx: Context<'_>) -> Result<(), Error> {
 #[poise::command(slash_command, prefix_command)]
 pub async fn leaderboard(
     ctx: Context<'_>,
-    day: Option<u8>,
+    _day: Option<u8>,
     year: Option<u16>,
 ) -> Result<(), Error> {
-    let leaderboard: Leaderboard = api::retrieve_lb(year).await;
+    let leaderboard: Leaderboard = match api::retrieve_lb(year).await {
+        Some(x) => x,
+        None => {
+            println!("Leaderboard could not be found for year {}", year.unwrap());
+            ctx.say("Couldn't find that leaderboard").await?;
+            return Ok(());
+        }
+    };
     let rendered_lb = text_formatting::render_lb(leaderboard, 10, |x| match x {
         Some(y) => match ctx.cache().user(UserId::from(y)) {
             Some(z) => Some(String::from(z.display_name())),
@@ -135,7 +163,13 @@ pub async fn leaderboard(
         },
         None => None,
     });
-    let msg = format!("```ansi\r\n{}\r\n```", rendered_lb.unwrap_or(String::new()));
+    let msg = match rendered_lb {
+        Some(x) => format!("```ansi\r\n{}\r\n```", x),
+        None => format!(
+            "There is currently no leaderboard for {}",
+            year.unwrap_or(Utc::now().year() as u16)
+        ),
+    };
     ctx.say(msg).await?;
     Ok(())
 }

@@ -1,4 +1,3 @@
-use reqwest::Response;
 use rusqlite::Connection;
 
 const DB_FILE_NAME: &str = "aoc.db3";
@@ -19,6 +18,7 @@ pub fn create_contestants_db() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+#[allow(dead_code)]
 struct Contestant {
     unique_id: u64,
     aoc_id: u64,
@@ -84,6 +84,7 @@ pub fn remove_registration_db(disc_id: u64) -> Result<(), Box<dyn std::error::Er
     Ok(())
 }
 
+#[allow(dead_code)]
 fn get_all_registrations_db() -> Result<Vec<Contestant>, Box<dyn std::error::Error>> {
     let conn = Connection::open(DB_FILE_NAME)?;
 
