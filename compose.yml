@@ -1,11 +1,11 @@
 services:
   turbo:
-    # Build from the current directory
-    build: .
-    
+    # Defines the image to use, depending on whether deployed or local
+    image: ${IMAGE_TAG:-turbo:local}
+
     # Load environment variables
     env_file:
-      - .env
+      - /etc/turbo/.env
 
     # Automatically restart if program crashes or host restarts
     restart: "unless-stopped"
