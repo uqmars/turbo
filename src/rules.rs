@@ -8,7 +8,7 @@ use poise::serenity_prelude as serenity;
 
 use serenity::{ChannelId, MessageId};
 
-use crate::utilities::{Context, Error};
+use crate::utilities::{Context, Error, is_exec};
 
 const DB_FILE_NAME: &str = "rules.db3";
 
@@ -182,7 +182,7 @@ pub async fn rules(_ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Adds a new rule
-#[poise::command(slash_command, prefix_command, ephemeral)]
+#[poise::command(slash_command, prefix_command, ephemeral, check = "is_exec")]
 pub async fn add(ctx: Context<'_>, txt: String) -> Result<(), Error> {
     // Get the rules channel
     let chann_id = ChannelId::from(
@@ -220,7 +220,7 @@ pub async fn list(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Deletes the rule with the given ID
-#[poise::command(slash_command, prefix_command, ephemeral)]
+#[poise::command(slash_command, prefix_command, ephemeral, check = "is_exec")]
 pub async fn delete(ctx: Context<'_>, id: u64) -> Result<(), Error> {
     let rules = get_all_rules_db().unwrap();
     let mut msg: String = String::new();
