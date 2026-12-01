@@ -9,7 +9,7 @@ pub fn create_contestants_db() -> Result<(), Box<dyn std::error::Error>> {
         "CREATE TABLE IF NOT EXISTS contestants (
             unique_id   INTEGER PRIMARY KEY,
             aoc_id      INTEGER,
-            aoc_name    TEXT NOT NULL,
+            aoc_name    TEXT,
             disc_id     INTEGER
         ) STRICT;",
         (),
@@ -22,7 +22,7 @@ pub fn create_contestants_db() -> Result<(), Box<dyn std::error::Error>> {
 struct Contestant {
     unique_id: u64,
     aoc_id: u64,
-    aoc_name: String,
+    aoc_name: Option<String>,
     disc_id: u64,
 }
 
@@ -58,7 +58,7 @@ pub fn get_discord_from_aoc(username: String) -> Result<Option<u64>, Box<dyn std
 
 pub fn insert_registration_db(
     disc_id: u64,
-    aoc_name: &str,
+    aoc_name: &Option<String>,
     aoc_id: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let conn = Connection::open(DB_FILE_NAME)?;

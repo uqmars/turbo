@@ -21,7 +21,10 @@ fn reduce_member(member: Member, num_days: u8) -> Option<(u64, Vec<u8>, String)>
         };
         days.push(stars);
     }
-    Some((member.local_score, days, member.name))
+    let member_name = member
+        .name
+        .unwrap_or(format!("Anonymous User #{}", member.id));
+    Some((member.local_score, days, member_name))
 }
 
 pub fn render_lb(

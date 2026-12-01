@@ -20,7 +20,7 @@ struct Star {
 #[allow(dead_code)]
 #[derive(Clone, Debug, Deserialize)]
 struct Member {
-    name: String,
+    name: Option<String>,
     id: u64,
     local_score: u64,
     last_star_ts: u64,
@@ -63,9 +63,29 @@ pub async fn register(
     }
     let id_str = id.unwrap_or(0).to_string();
     let aoc_name = match username {
-        Some(x) => x,
+        Some(x) => Some(x),
         None => match api::retrieve_lb(None).await {
-            Some(x) => x.members.get(&id_str).unwrap().name.clone(),
+            Some(x) => match x.members.get(&id_str) {
+                Some(y) => match y.name.clone() {
+                    Some(z) => Some(z.clone()),
+                    None => {
+                        println!("Id {} is an anonymous member", &id_str);
+                        None
+                    }
+                },
+                None => {
+                    println!(
+                        "AoC user with ID {} can't be found in the leaderboard",
+                        &id_str
+                    );
+                    ctx.say(format!(
+                        "No name could be found in the AoC leaderboard with ID {}",
+                        &id_str
+                    ))
+                    .await?;
+                    return Ok(());
+                }
+            },
             None => {
                 println!("No name could be found for AoC member with ID {}", &id_str);
                 ctx.say(format!(
@@ -81,21 +101,33 @@ pub async fn register(
         Some(x) => x,
         None => match api::retrieve_lb(None).await {
             Some(x) => {
-                x.members
-                    .iter()
-                    .find(|(_, v)| v.name.as_str() == &aoc_name)
-                    .unwrap()
-                    .1
-                    .id
+                match x.members.iter().find(|(_, v)| {
+                    let name = v.name.clone();
+                    name == aoc_name
+                }) {
+                    Some(y) => y.1.id,
+                    None => {
+                        println!(
+                            "No member could be found for AoC username {}",
+                            aoc_name.clone().unwrap_or(String::new())
+                        );
+                        ctx.say(format!(
+                            "No member could be found in the AoC leaderboard with name {}",
+                            aoc_name.clone().unwrap_or(String::new())
+                        ))
+                        .await?;
+                        return Ok(());
+                    }
+                }
             }
             None => {
                 println!(
                     "No ID could be found for AoC member with name {}",
-                    &aoc_name
+                    aoc_name.clone().unwrap_or(String::new())
                 );
                 ctx.say(format!(
                     "No ID could be found in the AoC leaderboard with name {}",
-                    &aoc_name
+                    aoc_name.unwrap_or(String::new())
                 ))
                 .await?;
                 return Ok(());
@@ -105,7 +137,8 @@ pub async fn register(
     let _ = db::insert_registration_db(ctx.author().id.get(), &aoc_name, aoc_id);
     ctx.say(format!(
         "Your account has been registered with {} <{}>",
-        aoc_name, aoc_id
+        aoc_name.unwrap_or(String::new()),
+        aoc_id
     ))
     .await?;
     Ok(())
