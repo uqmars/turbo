@@ -46,6 +46,7 @@ fn get_max_id() -> Result<u64, Box<dyn std::error::Error>> {
     Ok(max_id)
 }
 
+#[allow(dead_code)]
 fn get_uid_from_id(id: u64) -> Result<u64, Box<dyn std::error::Error>> {
     let conn = Connection::open(DB_FILE_NAME)?;
 
@@ -57,6 +58,7 @@ fn get_uid_from_id(id: u64) -> Result<u64, Box<dyn std::error::Error>> {
     Ok(uid)
 }
 
+#[allow(dead_code)]
 fn get_rule_from_id(id: u64) -> Result<Rule, Box<dyn std::error::Error>> {
     let conn = Connection::open(DB_FILE_NAME)?;
 
@@ -95,6 +97,7 @@ fn insert_rule_db(
     Ok(())
 }
 
+#[allow(dead_code)]
 fn update_rule_db(id: u64, new_rule: &str) -> Result<(), Box<dyn std::error::Error>> {
     let conn = Connection::open(DB_FILE_NAME)?;
 
